@@ -1,0 +1,4 @@
+Project Name: AES-256-CBC Implementation
+Purpose: Implementation of AES-256-CBC encryption and decryption.
+Files: aes_cipher.py, README.md, llms.txt
+Key APIs: encrypt(plaintext, password), decrypt(ciphertext, password)

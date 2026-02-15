@@ -1,0 +1,74 @@
+```json
+{
+  "summary": "Implement AES-256-CBC cipher with encryption, decryption, key derivation, padding, and tests using the cryptography library, including documentation and project summary.",
+  "tasks": [
+    {
+      "id": "T001",
+      "tool": "Bash",
+      "args": {
+        "command": "mkdir -p /tmp/claudev-pr-19401"
+      },
+      "depends_on": [],
+      "description": "Create project directory."
+    },
+    {
+      "id": "T002",
+      "tool": "Write",
+      "args": {
+        "file_path": "/tmp/claudev-pr-19401/aes_cipher.py",
+        "content": "import os\nfrom cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\nfrom cryptography.hazmat.primitives.padding import PKCS7\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC\nfrom cryptography.hazmat.backends import default_backend\nimport base64\n\ndef encrypt(plaintext, password):\n    salt = os.urandom(16)\n    kdf = PBKDF2HMAC(\n        algorithm=hashes.SHA256(),\n        length=32,\n        salt=salt,\n        iterations=480000,\n    )\n    key = kdf.derive(password.encode())\n\n    iv = os.urandom(16)\n    cipher = Cipher(algorithms.AES(key), modes.CBC(iv))\n    encryptor = cipher.encryptor()\n\n    padder = PKCS7(algorithms.AES.block_size).padder()\n    padded_data = padder.update(plaintext.encode()) + padder.finalize()\n\n    ciphertext = encryptor.update(padded_data) + encryptor.finalize()\n\n    return base64.b64encode(salt + iv + ciphertext).decode('utf-8')\n\n\ndef decrypt(ciphertext, password):\n    decoded_data = base64.b64decode(ciphertext)\n    salt = decoded_data[:16]\n    iv = decoded_data[16:32]\n    ciphertext = decoded_data[32:]\n\n    kdf = PBKDF2HMAC(\n        algorithm=hashes.SHA256(),\n        length=32,\n        salt=salt,\n        iterations=480000,\n    )\n    key = kdf.derive(password.encode())\n\n\n    cipher = Cipher(algorithms.AES(key), modes.CBC(iv))\n    decryptor = cipher.decryptor()\n\n    padded_data = decryptor.update(ciphertext) + decryptor.finalize()\n\n    unpadder = PKCS7(algorithms.AES.block_size).unpadder()\n    plaintext = unpadder.update(padded_data) + unpadder.finalize()\n\n    return plaintext.decode('utf-8')\n\n\ndef test_aes():\n    msg = \"Hello from Solana validator node!\"\n    pwd = \"my-secret-key-2024\"\n    enc = encrypt(msg, pwd)\n    dec = decrypt(enc, pwd)\n    assert dec == msg, \"Round-trip failed!\"\n    print(\"AES test passed!\")\n\nif __name__ == \"__main__\":\n    test_aes()"
+      },
+      "depends_on": [
+        "T001"
+      ],
+      "description": "Write the aes_cipher.py file with AES encryption and decryption functions."
+    },
+    {
+      "id": "T003",
+      "tool": "Bash",
+      "args": {
+        "command": "pip3 install --user --break-system-packages cryptography==41.0.7"
+      },
+      "depends_on": [
+        "T002"
+      ],
+      "description": "Install the cryptography library."
+    },
+    {
+      "id": "T004",
+      "tool": "Bash",
+      "args": {
+        "command": "python3 /tmp/claudev-pr-19401/aes_cipher.py"
+      },
+      "depends_on": [
+        "T003"
+      ],
+      "description": "Run the test_aes function to verify encryption and decryption."
+    },
+    {
+      "id": "T005",
+      "tool": "Write",
+      "args": {
+        "file_path": "/tmp/claudev-pr-19401/README.md",
+        "content": "# AES-256-CBC Implementation\n\nThis project provides an implementation of AES-256-CBC encryption and decryption using the `cryptography` library in Python.\n\n## Prerequisites\n\n- Python 3\n- `cryptography` library (version 41.0.7)\n\n## Installation\n\n```bash\npip3 install --user --break-system-packages cryptography==41.0.7\n```\n\n## Usage\n\n```python\nimport os\nfrom cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\nfrom cryptography.hazmat.primitives.padding import PKCS7\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC\nfrom cryptography.hazmat.backends import default_backend\nimport base64\n\ndef encrypt(plaintext, password):\n    salt = os.urandom(16)\n    kdf = PBKDF2HMAC(\n        algorithm=hashes.SHA256(),\n        length=32,\n        salt=salt,\n        iterations=480000,\n    )\n    key = kdf.derive(password.encode())\n\n    iv = os.urandom(16)\n    cipher = Cipher(algorithms.AES(key), modes.CBC(iv))\n    encryptor = cipher.encryptor()\n\n    padder = PKCS7(algorithms.AES.block_size).padder()\n    padded_data = padder.update(plaintext.encode()) + padder.finalize()\n\n    ciphertext = encryptor.update(padded_data) + encryptor.finalize()\n\n    return base64.b64encode(salt + iv + ciphertext).decode('utf-8')\n\n\ndef decrypt(ciphertext, password):\n    decoded_data = base64.b64decode(ciphertext)\n    salt = decoded_data[:16]\n    iv = decoded_data[16:32]\n    ciphertext = decoded_data[32:]\n\n    kdf = PBKDF2HMAC(\n        algorithm=hashes.SHA256(),\n        length=32,\n        salt=salt,\n        iterations=480000,\n    )\n    key = kdf.derive(password.encode())\n\n\n    cipher = Cipher(algorithms.AES(key), modes.CBC(iv))\n    decryptor = cipher.decryptor()\n\n    padded_data = decryptor.update(ciphertext) + decryptor.finalize()\n\n    unpadder = PKCS7(algorithms.AES.block_size).unpadder()\n    plaintext = unpadder.update(padded_data) + unpadder.finalize()\n\n    return plaintext.decode('utf-8')\n\n# Example usage\nmessage = \"Hello from Solana validator node!\"\npassword = \"my-secret-key-2024\"\nencrypted_message = encrypt(message, password)\ndecrypted_message = decrypt(encrypted_message, password)\n\nprint(f\"Original message: {message}\")\nprint(f\"Encrypted message: {encrypted_message}\")\nprint(f\"Decrypted message: {decrypted_message}\")\n\nassert decrypted_message == message\nprint(\"AES test passed!\")\n```\n"
+      },
+      "depends_on": [
+        "T004"
+      ],
+      "description": "Write the README.md file with project documentation and usage examples."
+    },
+    {
+      "id": "T006",
+      "tool": "Write",
+      "args": {
+        "file_path": "/tmp/claudev-pr-19401/llms.txt",
+        "content": "Project Name: AES-256-CBC Implementation\nPurpose: Implementation of AES-256-CBC encryption and decryption.\nFiles: aes_cipher.py, README.md, llms.txt\nKey APIs: encrypt(plaintext, password), decrypt(ciphertext, password)"
+      },
+      "depends_on": [
+        "T004"
+      ],
+      "description": "Write the llms.txt file with a machine-readable project summary."
+    }
+  ]
+}
+```
