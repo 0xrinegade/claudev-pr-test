@@ -1,0 +1,9 @@
+# Directory snapshot after SpecKit execution
+
+/tmp/claudev-pr-19401
+├── aes_cipher.py
+├── llms.txt
+├── main.py
+└── README.md
+
+1 directory, 4 files

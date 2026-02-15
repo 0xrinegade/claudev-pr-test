@@ -1,0 +1,8 @@
+# Directory snapshot before SpecKit execution
+# 1771181964674865301
+
+/tmp/claudev-pr-19401
+├── aes_cipher.py
+└── main.py
+
+1 directory, 2 files

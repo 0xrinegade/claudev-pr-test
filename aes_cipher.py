@@ -1,31 +1,64 @@
-"""AES-256-CBC cipher implementation using cryptography library."""
-import hashlib
+import os
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.primitives.padding import PKCS7
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+from cryptography.hazmat.backends import default_backend
+import base64
 
-# TODO: add proper AES encryption
-# This is a stub that needs to be implemented
+def encrypt(plaintext, password):
+    salt = os.urandom(16)
+    kdf = PBKDF2HMAC(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=salt,
+        iterations=480000,
+    )
+    key = kdf.derive(password.encode())
 
-def derive_key(password: str, salt: bytes = b"") -> bytes:
-    """Derive a 256-bit key from password."""
-    return hashlib.sha256(password.encode()).digest()
+    iv = os.urandom(16)
+    cipher = Cipher(algorithms.AES(key), modes.CBC(iv))
+    encryptor = cipher.encryptor()
 
-def aes_encrypt(plaintext: str, password: str):
-    """Encrypt with AES-256-CBC. NOT IMPLEMENTED YET."""
-    key = derive_key(password)
-    # TODO: implement actual AES encryption
-    # need: iv generation, padding, CBC mode
-    raise NotImplementedError("AES encryption not implemented")
+    padder = PKCS7(algorithms.AES.block_size).padder()
+    padded_data = padder.update(plaintext.encode()) + padder.finalize()
 
-def aes_decrypt(ciphertext: bytes, password: str):
-    """Decrypt with AES-256-CBC. NOT IMPLEMENTED YET."""
-    key = derive_key(password)
-    # TODO: implement actual AES decryption
-    raise NotImplementedError("AES decryption not implemented")
+    ciphertext = encryptor.update(padded_data) + encryptor.finalize()
+
+    return base64.b64encode(salt + iv + ciphertext).decode('utf-8')
+
+
+def decrypt(ciphertext, password):
+    decoded_data = base64.b64decode(ciphertext)
+    salt = decoded_data[:16]
+    iv = decoded_data[16:32]
+    ciphertext = decoded_data[32:]
+
+    kdf = PBKDF2HMAC(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=salt,
+        iterations=480000,
+    )
+    key = kdf.derive(password.encode())
+
+
+    cipher = Cipher(algorithms.AES(key), modes.CBC(iv))
+    decryptor = cipher.decryptor()
+
+    padded_data = decryptor.update(ciphertext) + decryptor.finalize()
+
+    unpadder = PKCS7(algorithms.AES.block_size).unpadder()
+    plaintext = unpadder.update(padded_data) + unpadder.finalize()
+
+    return plaintext.decode('utf-8')
+
 
 def test_aes():
     msg = "Hello from Solana validator node!"
     pwd = "my-secret-key-2024"
-    enc = aes_encrypt(msg, pwd)
-    dec = aes_decrypt(enc, pwd)
+    enc = encrypt(msg, pwd)
+    dec = decrypt(enc, pwd)
     assert dec == msg, "Round-trip failed!"
     print("AES test passed!")
 

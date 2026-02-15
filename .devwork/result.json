@@ -1,0 +1,10 @@
+{
+  "success": true,
+  "tasks_total": 6,
+  "tasks_completed": 6,
+  "tasks_failed": 0,
+  "planning_ms": 21396,
+  "execution_ms": 8428,
+  "total_ms": 66284,
+  "error": ""
+}
